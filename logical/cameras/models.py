@@ -41,9 +41,7 @@ class Brands(models.Model):
     name = models.CharField(max_length=100, unique=True, verbose_name="Nombre")
     slug = models.CharField(max_length=50, unique=True, verbose_name="Identificador")
     description = models.TextField(blank=True, verbose_name="Descripción")
-    logo = models.ImageField(
-        upload_to="brands/logos/", blank=True, null=True, verbose_name="Logo"
-    )
+    logo = models.ImageField(upload_to="brands/logos/", blank=True, null=True, verbose_name="Logo")
 
     class Meta:
         verbose_name = "Marca"
@@ -62,9 +60,7 @@ class CameraModel(UtilsData):
     part_number = models.CharField(max_length=100, blank=True, verbose_name="Número de Parte")
     description = models.TextField(blank=True, verbose_name="Descripción")
     datasheet = models.FileField(upload_to="cameras/datasheets/",blank=True,null=True,verbose_name="Ficha Técnica",)
-    image = models.ImageField(
-        upload_to="cameras/images/", blank=True, null=True, verbose_name="Imagen"
-    )
+    image = models.ImageField(upload_to="cameras/images/", blank=True, null=True, verbose_name="Imagen")
 
     class Meta:
         verbose_name = "Modelo de Cámara"
@@ -115,145 +111,62 @@ class CameraConfiguration(UtilsData):
         ("none", "Sin modo nocturno"),
     ]
 
-    camera_model = models.OneToOneField(
-        CameraModel,
-        on_delete=models.CASCADE,
-        related_name="configuration",
-        verbose_name="Modelo de Cámara",
-    )
+    camera_model = models.OneToOneField(CameraModel,on_delete=models.CASCADE,related_name="configuration",verbose_name="Modelo de Cámara",)
     # Video
-    max_resolution = models.CharField(
-        max_length=20, choices=RESOLUTION_CHOICES, verbose_name="Resolución Máxima"
-    )
-    custom_resolution = models.CharField(
-        max_length=50, blank=True, verbose_name="Resolución Personalizada"
-    )
-    compression = models.CharField(
-        max_length=20,
-        choices=COMPRESSION_CHOICES,
-        default="h265",
-        verbose_name="Compresión",
-    )
+    max_resolution = models.CharField(max_length=20, choices=RESOLUTION_CHOICES, verbose_name="Resolución Máxima")
+    custom_resolution = models.CharField(max_length=50, blank=True, verbose_name="Resolución Personalizada")
+    compression = models.CharField(max_length=20,choices=COMPRESSION_CHOICES,default="h265",verbose_name="Compresión",)
     max_fps = models.PositiveIntegerField(default=30, verbose_name="FPS Máximo")
-    bitrate_kbps = models.PositiveIntegerField(
-        default=2048, verbose_name="Bitrate (Kbps)"
-    )
-    streams_count = models.PositiveIntegerField(
-        default=2, verbose_name="Número de Streams"
-    )
+    bitrate_kbps = models.PositiveIntegerField(default=2048, verbose_name="Bitrate (Kbps)")
+    streams_count = models.PositiveIntegerField(default=2, verbose_name="Número de Streams")
 
     # Red / Conectividad
-    default_ip = models.GenericIPAddressField(
-        default="192.168.1.64", verbose_name="IP por Defecto"
-    )
+    default_ip = models.GenericIPAddressField(default="192.168.1.64", verbose_name="IP por Defecto")
     http_port = models.PositiveIntegerField(default=80, verbose_name="Puerto HTTP")
     rtsp_port = models.PositiveIntegerField(default=554, verbose_name="Puerto RTSP")
     https_port = models.PositiveIntegerField(default=443, verbose_name="Puerto HTTPS")
-    protocol = models.CharField(
-        max_length=10,
-        choices=PROTOCOL_CHOICES,
-        default="rtsp",
-        verbose_name="Protocolo Principal",
-    )
+    protocol = models.CharField(max_length=10,choices=PROTOCOL_CHOICES,default="rtsp",verbose_name="Protocolo Principal",)
     onvif_supported = models.BooleanField(default=True, verbose_name="Soporte ONVIF")
     poe_supported = models.BooleanField(default=True, verbose_name="Soporte PoE")
     wifi_supported = models.BooleanField(default=False, verbose_name="Soporte WiFi")
 
     # Óptica
-    focal_length_min = models.DecimalField(
-        max_digits=5,
-        decimal_places=2,
-        null=True,
-        blank=True,
-        verbose_name="Focal Mín (mm)",
-    )
-    focal_length_max = models.DecimalField(
-        max_digits=5,
-        decimal_places=2,
-        null=True,
-        blank=True,
-        verbose_name="Focal Máx (mm)",
-    )
-    horizontal_fov = models.DecimalField(
-        max_digits=5,
-        decimal_places=2,
-        null=True,
-        blank=True,
-        verbose_name="FOV Horizontal (°)",
-    )
-    optical_zoom = models.PositiveIntegerField(
-        default=1, verbose_name="Zoom Óptico (x)"
-    )
-    digital_zoom = models.PositiveIntegerField(
-        default=1, verbose_name="Zoom Digital (x)"
-    )
-    ir_distance_meters = models.PositiveIntegerField(
-        default=30, verbose_name="Distancia IR (m)"
-    )
+    focal_length_min = models.DecimalField(max_digits=5,decimal_places=2,null=True,blank=True,verbose_name="Focal Mín (mm)",)
+    focal_length_max = models.DecimalField(max_digits=5,decimal_places=2,null=True,blank=True,verbose_name="Focal Máx (mm)",)
+    horizontal_fov = models.DecimalField(max_digits=5,decimal_places=2,null=True,blank=True,verbose_name="FOV Horizontal (°)",)
+    optical_zoom = models.PositiveIntegerField(default=1, verbose_name="Zoom Óptico (x)")
+    digital_zoom = models.PositiveIntegerField(default=1, verbose_name="Zoom Digital (x)")
+    ir_distance_meters = models.PositiveIntegerField(default=30, verbose_name="Distancia IR (m)")
 
     # Características
-    night_mode = models.CharField(
-        max_length=20,
-        choices=NIGHT_MODE_CHOICES,
-        default="ir",
-        verbose_name="Modo Nocturno",
-    )
-    motion_detection = models.BooleanField(
-        default=True, verbose_name="Detección de Movimiento"
-    )
+    night_mode = models.CharField(max_length=20,choices=NIGHT_MODE_CHOICES,default="ir",verbose_name="Modo Nocturno",)
+    motion_detection = models.BooleanField(default=True, verbose_name="Detección de Movimiento")
     face_detection = models.BooleanField(default=False, verbose_name="Detección Facial")
-    license_plate_recognition = models.BooleanField(
-        default=False, verbose_name="Reconocimiento de Placas (LPR)"
-    )
+    license_plate_recognition = models.BooleanField(default=False, verbose_name="Reconocimiento de Placas (LPR)")
     audio_in = models.BooleanField(default=False, verbose_name="Entrada de Audio")
     audio_out = models.BooleanField(default=False, verbose_name="Salida de Audio")
 
     # Alimentación
-    power_consumption_watts = models.DecimalField(
-        max_digits=6,
-        decimal_places=2,
-        null=True,
-        blank=True,
-        verbose_name="Consumo (W)",
-    )
+    power_consumption_watts = models.DecimalField(max_digits=6,decimal_places=2,null=True,blank=True,verbose_name="Consumo (W)",)
     poe_class = models.CharField(max_length=20, blank=True, verbose_name="Clase PoE")
 
     # Ambiente
-    ip_rating = models.CharField(
-        max_length=10, default="IP67", verbose_name="Clasificación IP"
-    )
-    ik_rating = models.CharField(
-        max_length=10, blank=True, verbose_name="Clasificación IK"
-    )
+    ip_rating = models.CharField(max_length=10, default="IP67", verbose_name="Clasificación IP")
+    ik_rating = models.CharField(max_length=10, blank=True, verbose_name="Clasificación IK")
     temp_min = models.IntegerField(default=-30, verbose_name="Temp. Mínima (°C)")
     temp_max = models.IntegerField(default=60, verbose_name="Temp. Máxima (°C)")
 
     # RTSP URL pattern
-    rtsp_main_stream = models.CharField(
-        max_length=300,
-        default="rtsp://{user}:{password}@{ip}:{port}/Streaming/Channels/101",
-        verbose_name="RTSP Stream Principal",
-    )
-    rtsp_sub_stream = models.CharField(
-        max_length=300,
-        blank=True,
-        default="rtsp://{user}:{password}@{ip}:{port}/Streaming/Channels/102",
-        verbose_name="RTSP Sub-Stream",
-    )
+    rtsp_main_stream = models.CharField(max_length=300,default="rtsp://{user}:{password}@{ip}:{port}/Streaming/Channels/101",verbose_name="RTSP Stream Principal",)
+    rtsp_sub_stream = models.CharField(max_length=300,blank=True,default="rtsp://{user}:{password}@{ip}:{port}/Streaming/Channels/102",verbose_name="RTSP Sub-Stream",)
 
     # Credenciales por defecto
-    default_username = models.CharField(
-        max_length=100, default="admin", verbose_name="Usuario por Defecto"
-    )
-    default_password = models.CharField(
-        max_length=100, default="admin12345", verbose_name="Contraseña por Defecto"
-    )
+    default_username = models.CharField(max_length=100, default="admin", verbose_name="Usuario por Defecto")
+    default_password = models.CharField(max_length=100, default="admin12345", verbose_name="Contraseña por Defecto")
 
     # Notas
     notes = models.TextField(blank=True, verbose_name="Notas Adicionales")
-    configuration_guide = models.TextField(
-        blank=True, verbose_name="Guía de Configuración"
-    )
+    configuration_guide = models.TextField(blank=True, verbose_name="Guía de Configuración")
 
     class Meta:
         verbose_name = "Configuración de Cámara"
@@ -318,16 +231,9 @@ class Camera(UtilsData):
 
 
 class Storage(UtilsData):
-    camera_slot = models.ForeignKey(
-        CameraModel,
-        on_delete=models.CASCADE,
-        related_name="camara_que_guarda",
-        verbose_name="Camara que guarda",
-    )
+    camera_slot = models.ForeignKey(CameraModel,on_delete=models.CASCADE,related_name="camara_que_guarda",verbose_name="Camara que guarda",)
     sd_card_slot = models.BooleanField(default=True, verbose_name="Ranura SD")
-    max_sd_capacity_gb = models.PositiveIntegerField(
-        default=256, blank=True, null=True, verbose_name="Capacidad SD Máx (GB)"
-    )
+    max_sd_capacity_gb = models.PositiveIntegerField(default=256, blank=True, null=True, verbose_name="Capacidad SD Máx (GB)")
 
     class Meta:
         verbose_name = "Almacenamiento Camara"

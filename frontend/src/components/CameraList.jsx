@@ -1,15 +1,27 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import PlayCircleFilledIcon from "@mui/icons-material/PlayCircleFilled";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import CircleIcon from "@mui/icons-material/Circle";
-import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
-import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
+import FiberManualRecordIcon from "@mui/icons-material/FiberManualRecord";
+import VideocamIcon from "@mui/icons-material/Videocam";
+
+const STATUS_CONFIG = {
+  connected: { color: "#22c55e", label: "En Línea" },
+  disconnected: { color: "#f97316", label: "Desconectada" },
+  recording: { color: "#ef4444", label: "Grabando" },
+};
+
+const FILTERS = [
+  { key: "all", label: "Todas" },
+  { key: "connected", label: "En Línea", color: "#22c55e" },
+  { key: "disconnected", label: "Desconectadas", color: "#f97316" },
+  { key: "recording", label: "Grabando", color: "#ef4444" },
+];
 
 function CameraList({ darkMode = true }) {
   const navigate = useNavigate();
-  const carouselRef = useRef(null);
 
   const [cameras] = useState([
     {
@@ -39,8 +51,8 @@ function CameraList({ darkMode = true }) {
       id: "cam-004",
       name: "Recepción Oficina",
       type: "PTZ 4K 25x Zoom",
-      status: "connected",
-      lastSeen: "hace 1 min",
+      status: "recording",
+      lastSeen: "grabando ahora",
       preview: "https://www.w3schools.com/html/mov_bbb.mp4",
     },
     {
@@ -51,260 +63,429 @@ function CameraList({ darkMode = true }) {
       lastSeen: "en vivo ahora",
       preview: "https://www.w3schools.com/html/mov_bbb.mp4",
     },
+    {
+      id: "cam-006",
+      name: "Sótano",
+      type: "Domo Térmico",
+      status: "disconnected",
+      lastSeen: "hace 2 días",
+    },
+    {
+      id: "cam-007",
+      name: "Azotea",
+      type: "Bullet 8K Ultra HD",
+      status: "recording",
+      lastSeen: "grabando ahora",
+      preview: "https://www.w3schools.com/html/mov_bbb.mp4",
+    },
+    {
+      id: "cam-008",
+      name: "Estacionamiento",
+      type: "IP Exterior 4MP IR",
+      status: "connected",
+      lastSeen: "en vivo ahora",
+      preview: "https://www.w3schools.com/html/mov_bbb.mp4",
+    },
   ]);
+
+  const [activeFilter, setActiveFilter] = useState("all");
+
+  const filteredCameras =
+    activeFilter === "all"
+      ? cameras
+      : cameras.filter((cam) => cam.status === activeFilter);
+
+  const counts = {
+    all: cameras.length,
+    connected: cameras.filter((c) => c.status === "connected").length,
+    disconnected: cameras.filter((c) => c.status === "disconnected").length,
+    recording: cameras.filter((c) => c.status === "recording").length,
+  };
 
   const handleViewLive = (cameraId) => {
     navigate(`/live/${cameraId}`);
   };
 
-  const scroll = (direction) => {
-    const container = carouselRef.current;
-    if (!container) return;
-    const scrollAmount = 320;
-    container.scrollBy({
-      left: direction === "left" ? -scrollAmount : scrollAmount,
-      behavior: "smooth",
-    });
-  };
-
   return (
-    <div
-      style={{
-        width: "100%",
-        position: "relative",
-      }}
-    >
+    <div className="camera-list-wrapper" style={{ width: "100%" }}>
       <div
         style={{
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          marginBottom: "20px",
+          marginBottom: "24px",
+          flexWrap: "wrap",
+          gap: "12px",
         }}
       >
         <h2
           style={{
             margin: 0,
             fontSize: "1.5rem",
-            fontWeight: 600,
+            fontWeight: 700,
             color: darkMode ? "#f1f5f9" : "#0f172a",
           }}
         >
-          Cámaras conectadas
+          Cámaras
         </h2>
-
         <span
           style={{
             color: darkMode ? "#94a3b8" : "#64748b",
-            fontSize: "0.95rem",
+            fontSize: "0.9rem",
           }}
         >
-          {cameras.length} cámaras
+          {filteredCameras.length} de {cameras.length}
         </span>
       </div>
 
-      <button
-        onClick={() => scroll("left")}
-        style={{
-          position: "absolute",
-          left: "-10px",
-          top: "50%",
-          transform: "translateY(-50%)",
-          zIndex: 10,
-          background: darkMode ? "#1e293b" : "#ffffff",
-          border: `1px solid ${darkMode ? "#334155" : "#e2e8f0"}`,
-          borderRadius: "50%",
-          width: "40px",
-          height: "40px",
-          cursor: "pointer",
-          color: darkMode ? "white" : "#0f172a",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <ArrowBackIosNewIcon fontSize="small" />
-      </button>
-
       <div
-        ref={carouselRef}
         style={{
           display: "flex",
-          gap: "20px",
-          overflowX: "auto",
-          paddingBottom: "10px",
-          scrollBehavior: "smooth",
+          gap: "8px",
+          marginBottom: "28px",
+          flexWrap: "wrap",
         }}
       >
-        {cameras.map((cam) => {
-          const isConnected = cam.status === "connected";
-
+        {FILTERS.map((f) => {
+          const isActive = activeFilter === f.key;
           return (
-            <div
-              key={cam.id}
+            <button
+              key={f.key}
+              onClick={() => setActiveFilter(f.key)}
               style={{
-                minWidth: "300px",
-                background: darkMode ? "#1e293b" : "#ffffff",
-                borderRadius: "16px",
-                overflow: "hidden",
-                border: `1px solid ${darkMode ? "#334155" : "#e2e8f0"}`,
-                transition: "transform 0.25s ease, box-shadow 0.25s ease",
+                padding: "10px 20px",
+                borderRadius: "12px",
+                border: isActive
+                  ? `2px solid ${f.color || "#3b82f6"}`
+                  : `1px solid ${darkMode ? "#334155" : "#e2e8f0"}`,
+                background: isActive
+                  ? `${f.color || "#3b82f6"}18`
+                  : "transparent",
+                color: isActive
+                  ? f.color || "#3b82f6"
+                  : darkMode
+                    ? "#94a3b8"
+                    : "#64748b",
+                fontWeight: isActive ? 600 : 400,
+                fontSize: "0.9rem",
                 cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                transition: "all 0.2s ease",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "scale(1.05)";
-                e.currentTarget.style.boxShadow =
-                  darkMode
-                    ? "0 20px 40px rgba(0,0,0,0.35)"
-                    : "0 12px 24px rgba(0,0,0,0.12)";
+                if (!isActive)
+                  e.currentTarget.style.background = darkMode
+                    ? "#1e293b"
+                    : "#f1f5f9";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "scale(1)";
-                e.currentTarget.style.boxShadow = "none";
+                if (!isActive) e.currentTarget.style.background = "transparent";
               }}
             >
-              <div
+              <span
                 style={{
-                  width: "100%",
-                  height: "180px",
-                  background: "#000",
-                  position: "relative",
+                  width: "8px",
+                  height: "8px",
+                  borderRadius: "50%",
+                  background: f.color || "#3b82f6",
+                  opacity: isActive ? 1 : 0.4,
+                }}
+              />
+              {f.label}
+              <span
+                style={{
+                  fontSize: "0.8rem",
+                  opacity: 0.7,
+                  fontWeight: isActive ? 500 : 400,
                 }}
               >
-                {isConnected ? (
-                  <video
-                    src={cam.preview}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                    }}
-                  />
-                ) : (
-                  <div
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      color: "#64748b",
-                      fontSize: "0.9rem",
-                    }}
-                  >
-                    Cámara desconectada
-                  </div>
-                )}
-              </div>
+                ({counts[f.key]})
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
-              <div style={{ padding: "18px" }}>
+      {filteredCameras.length === 0 ? (
+        <div
+          style={{
+            textAlign: "center",
+            padding: "60px 20px",
+            color: darkMode ? "#64748b" : "#94a3b8",
+            background: darkMode ? "#1e293b" : "#ffffff",
+            borderRadius: "16px",
+            border: `1px solid ${darkMode ? "#334155" : "#e2e8f0"}`,
+          }}
+        >
+          <VideocamIcon
+            sx={{ fontSize: 48, opacity: 0.3, marginBottom: "12px" }}
+          />
+          <div>No hay cámaras con este estado</div>
+        </div>
+      ) : (
+        <div className="camera-grid">
+          {filteredCameras.map((cam) => {
+            const config =
+              STATUS_CONFIG[cam.status] || STATUS_CONFIG.disconnected;
+            const isConnected = cam.status !== "disconnected";
+
+            return (
+              <div
+                key={cam.id}
+                className="camera-card"
+                style={{
+                  background: darkMode ? "#1e293b" : "#ffffff",
+                  borderRadius: "16px",
+                  overflow: "hidden",
+                  border: `1px solid ${darkMode ? "#334155" : "#e2e8f0"}`,
+                  transition: "transform 0.25s ease, box-shadow 0.25s ease",
+                  cursor: "pointer",
+                  display: "flex",
+                  flexDirection: "column",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = "translateY(-4px)";
+                  e.currentTarget.style.boxShadow = darkMode
+                    ? "0 12px 32px rgba(0,0,0,0.4)"
+                    : "0 12px 32px rgba(0,0,0,0.1)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = "translateY(0)";
+                  e.currentTarget.style.boxShadow = "none";
+                }}
+              >
                 <div
                   style={{
+                    width: "100%",
+                    height: "170px",
+                    background: isConnected ? "#0a0a0a" : "#1a1a1a",
+                    position: "relative",
                     display: "flex",
-                    justifyContent: "space-between",
                     alignItems: "center",
-                    marginBottom: "10px",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
+                >
+                  {isConnected ? (
+                    <video
+                      src={cam.preview}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                      }}
+                    />
+                  ) : (
+                    <VisibilityOffIcon
+                      sx={{ fontSize: 40, color: "#475569" }}
+                    />
+                  )}
+
+                  {cam.status === "recording" && (
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: "10px",
+                        right: "10px",
+                        background: "rgba(239,68,68,0.9)",
+                        color: "white",
+                        fontSize: "0.7rem",
+                        fontWeight: 600,
+                        padding: "4px 10px",
+                        borderRadius: "20px",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "5px",
+                      }}
+                    >
+                      <FiberManualRecordIcon sx={{ fontSize: 10 }} />
+                      REC
+                    </div>
+                  )}
+
+                  <div
+                    style={{
+                      position: "absolute",
+                      bottom: "8px",
+                      left: "10px",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "6px",
+                      background: "rgba(0,0,0,0.6)",
+                      padding: "3px 10px",
+                      borderRadius: "20px",
+                    }}
+                  >
+                    <CircleIcon sx={{ fontSize: 10, color: config.color }} />
+                    <span
+                      style={{
+                        color: "white",
+                        fontSize: "0.7rem",
+                        fontWeight: 500,
+                      }}
+                    >
+                      {config.label}
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    padding: "16px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "6px",
+                    flex: 1,
                   }}
                 >
                   <h3
                     style={{
                       margin: 0,
-                      fontSize: "1.1rem",
+                      fontSize: "1rem",
+                      fontWeight: 600,
                       color: darkMode ? "#f1f5f9" : "#0f172a",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
                     }}
                   >
                     {cam.name}
                   </h3>
 
-                  <CircleIcon
-                    sx={{
-                      fontSize: 12,
-                      color: isConnected ? "#22c55e" : "#ef4444",
+                  <div
+                    style={{
+                      fontSize: "0.8rem",
+                      color: darkMode ? "#94a3b8" : "#64748b",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
                     }}
-                  />
-                </div>
+                  >
+                    {cam.type}
+                  </div>
 
-                <div
-                  style={{
-                    color: darkMode ? "#94a3b8" : "#64748b",
-                    fontSize: "0.9rem",
-                    marginBottom: "10px",
-                  }}
-                >
-                  {cam.type}
-                </div>
+                  <div
+                    style={{
+                      fontSize: "0.75rem",
+                      color: darkMode ? "#64748b" : "#94a3b8",
+                      marginBottom: "4px",
+                    }}
+                  >
+                    {cam.lastSeen}
+                  </div>
 
-                <div
-                  style={{
-                    color: darkMode ? "#64748b" : "#94a3b8",
-                    fontSize: "0.8rem",
-                    marginBottom: "16px",
-                  }}
-                >
-                  {cam.lastSeen}
+                  <div style={{ marginTop: "auto", paddingTop: "8px" }}>
+                    <button
+                      onClick={() => isConnected && handleViewLive(cam.id)}
+                      disabled={!isConnected}
+                      style={{
+                        width: "100%",
+                        padding: "10px",
+                        background: isConnected
+                          ? "#3b82f6"
+                          : darkMode
+                            ? "#334155"
+                            : "#e2e8f0",
+                        border: "none",
+                        borderRadius: "10px",
+                        color: isConnected
+                          ? "white"
+                          : darkMode
+                            ? "#64748b"
+                            : "#94a3b8",
+                        cursor: isConnected ? "pointer" : "not-allowed",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "8px",
+                        fontSize: "0.85rem",
+                        fontWeight: 500,
+                        transition: "background 0.2s ease",
+                      }}
+                      onMouseEnter={(e) => {
+                        if (isConnected)
+                          e.currentTarget.style.background = "#2563eb";
+                      }}
+                      onMouseLeave={(e) => {
+                        if (isConnected)
+                          e.currentTarget.style.background = "#3b82f6";
+                      }}
+                    >
+                      {isConnected ? (
+                        <>
+                          <PlayCircleFilledIcon fontSize="small" />
+                          Ver en vivo
+                        </>
+                      ) : (
+                        <>
+                          <VisibilityOffIcon fontSize="small" />
+                          No disponible
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
-
-                <button
-                  onClick={() => isConnected && handleViewLive(cam.id)}
-                  disabled={!isConnected}
-                  style={{
-                    width: "100%",
-                    padding: "10px",
-                    background: isConnected ? "#3b82f6" : (darkMode ? "#334155" : "#cbd5e1"),
-                    border: "none",
-                    borderRadius: "10px",
-                    color: "white",
-                    cursor: isConnected ? "pointer" : "not-allowed",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "8px",
-                  }}
-                >
-                  {isConnected ? (
-                    <>
-                      <PlayCircleFilledIcon fontSize="small" />
-                      Ver en vivo
-                    </>
-                  ) : (
-                    <>
-                      <VisibilityOffIcon fontSize="small" />
-                      No disponible
-                    </>
-                  )}
-                </button>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
 
-      <button
-        onClick={() => scroll("right")}
-        style={{
-          position: "absolute",
-          right: "-10px",
-          top: "50%",
-          transform: "translateY(-50%)",
-          zIndex: 10,
-          background: darkMode ? "#1e293b" : "#ffffff",
-          border: `1px solid ${darkMode ? "#334155" : "#e2e8f0"}`,
-          borderRadius: "50%",
-          width: "40px",
-          height: "40px",
-          cursor: "pointer",
-          color: darkMode ? "white" : "#0f172a",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <ArrowForwardIosIcon fontSize="small" />
-      </button>
+      <style jsx>{`
+        .camera-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 20px;
+        }
+
+        @media (max-width: 1200px) {
+          .camera-grid {
+            grid-template-columns: repeat(3, 1fr);
+          }
+        }
+
+        @media (max-width: 900px) {
+          .camera-grid {
+            grid-template-columns: repeat(2, 1fr);
+          }
+        }
+
+        @media (max-width: 500px) {
+          .camera-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+
+        .camera-card {
+          animation: cardFadeIn 0.4s ease both;
+        }
+
+        .camera-card:nth-child(1) { animation-delay: 0.02s; }
+        .camera-card:nth-child(2) { animation-delay: 0.04s; }
+        .camera-card:nth-child(3) { animation-delay: 0.06s; }
+        .camera-card:nth-child(4) { animation-delay: 0.08s; }
+        .camera-card:nth-child(5) { animation-delay: 0.10s; }
+        .camera-card:nth-child(6) { animation-delay: 0.12s; }
+        .camera-card:nth-child(7) { animation-delay: 0.14s; }
+        .camera-card:nth-child(8) { animation-delay: 0.16s; }
+
+        @keyframes cardFadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(16px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+      `}</style>
     </div>
   );
 }

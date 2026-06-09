@@ -28,7 +28,8 @@ urlpatterns = [
     path("auth/login/", views.login_user_view, name="login"),
     path("auth/register/", views.register_user_view, name="register"),
     path("auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
-
+    
+    path("cam/cameras/", include("cameras.urls", namespace="cameras")),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

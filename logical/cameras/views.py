@@ -17,3 +17,7 @@ from .models import Brands, CameraModel, CameraConfiguration, Camera
 #     }
 #     return render(request, 'cameras/dashboard.html', context)
 # Create your views here.
+
+
+def camera_monitor(request):
+    cameras = Camera.objects.filter(status=True).select_related("camera_model__brand")
