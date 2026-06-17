@@ -4,20 +4,17 @@ cameras/services.py
 Capa de lógica de negocio para cámaras.
 Reutiliza los modelos de datos y el pool de conexiones de streaming.
 """
-
 from __future__ import annotations
-
 import os
 import time
 import logging
 from datetime import datetime
 from typing import Optional
-
 import cv2
 import numpy as np
-
 from django.conf import settings
-from .streaming import pool, _no_signal_jpeg
+from .streaming import pool
+from .utils import no_signal_jpeg
 from .models import Camera
 
 logger = logging.getLogger(__name__)
@@ -40,54 +37,29 @@ def connect_camera(camera_id: int) -> dict:
 
 
 def disconnect_camera(camera_id: int) -> dict:
-    """Desconecta una cámara y libera sus recursos del pool.
+    """Desactiva la conexión de streaming con una cámara."""
 
-    Args:
-        camera_id: PK del modelo Camera.
-
-    Returns:
-        Dict confirmando la desconexión.
-    """
     pool.release(camera_id)
-    return {"camera_id": camera_id, "connected": False}
+    return {
+        "camera_id": camera_id,
+        "connected": False
+    }
 
 
 def shot_image_camera(camera_id: int) -> bytes:
-    """Captura un frame JPEG instantáneo de la cámara.
-
-    Args:
-        camera_id: PK del modelo Camera.
-
-    Returns:
-        Bytes de la imagen JPEG.
-    """
-
+    """Toma una foto instantánea de la cámara."""
     camera = Camera.objects.get(pk=camera_id, status=True)
-    conn = pool.get(camera)
+    connect = pool.get(camera)
 
-    frame = conn.get_frame()
+    frame = connect.get_frame()
     if frame is None:
-        frame = _no_signal_jpeg()
+        frame = no_signal_jpeg()
 
     return frame
 
 
 def record_camera_video(camera_id: int, duration: int = 10, output_path: Optional[str] = None,) -> dict:
-    """Graba video desde la cámara por una duración determinada.
-
-    Args:
-        camera_id: PK del modelo Camera.
-        duration: Segundos de grabación (default 10).
-        output_path: Ruta completa de salida. Si es None se genera
-                     automáticamente en MEDIA_ROOT/recordings/.
-
-    Returns:
-        Dict con ruta del archivo, cámara, duración real y frames grabados.
-
-    Raises:
-        Camera.DoesNotExist: Si la cámara no existe o está inactiva.
-        RuntimeError: Si no se puede obtener el primer frame.
-    """
+    """Graba un video de la cámara por una duración específica."""
 
     camera = Camera.objects.get(pk=camera_id, status=True)
     conn = pool.get(camera)
@@ -116,7 +88,7 @@ def record_camera_video(camera_id: int, duration: int = 10, output_path: Optiona
     frame_count = 0
     while time.time() - start < duration:
         if not conn.is_connected:
-            logger.warning("Conexión perdida durante grabación de cam %s", camera.name)
+            logger.warning("Conexión perdida durante grabación de camara %s", camera.name)
             break
 
         frame = conn.get_frame()
